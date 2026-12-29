@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131d">
+  <meta name="description" content="Contagem de dias aguardando a atualização anunciada para o Pagodera.">
+  <title>Cadê a atualização do Pagodera?</title>
+  <style>
+    :root { color-scheme: dark; --bg:#10131d; --panel:#191f2e; --accent:#a78bfa; --muted:#aab2c5; }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:#f7f7fb; background:radial-gradient(ellipse at 50% 0%,#292448 0%,var(--bg) 58%); }
+    main { width:min(100%,720px); text-align:center; padding:clamp(28px,6vw,58px); border:1px solid #ffffff18; border-radius:26px; background:linear-gradient(145deg,#20263aee,var(--panel)ee); box-shadow:0 24px 80px #0008; }
+    .eyebrow { color:var(--accent); text-transform:uppercase; letter-spacing:.16em; font-size:.78rem; font-weight:800; }
+    h1 { margin:14px 0 8px; font-size:clamp(1.8rem,5vw,3rem); line-height:1.1; }
+    .subtitle { color:var(--muted); margin:0 auto 30px; max-width:520px; }
+    .number { font-size:clamp(5rem,20vw,10rem); line-height:1; font-weight:900; letter-spacing:-.07em; color:#fff; text-shadow:0 0 35px #a78bfa55; font-variant-numeric:tabular-nums; }
+    .message { margin:18px auto 26px; max-width:540px; font-size:clamp(1.1rem,3vw,1.45rem); line-height:1.5; }
+    .message strong { color:#c4b5fd; }
+    .since { color:var(--muted); font-size:.9rem; }
+    .timer { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin:28px auto 24px; max-width:560px; }
+    .unit { padding:16px 8px; border:1px solid #ffffff18; border-radius:16px; background:#111624aa; }
+    .unit-value { display:block; font-size:clamp(1.8rem,6vw,3rem); line-height:1.1; font-weight:850; font-variant-numeric:tabular-nums; color:#fff; }
+    .unit-label { display:block; margin-top:7px; color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; }
+    button { margin-top:28px; border:0; border-radius:999px; padding:13px 22px; color:#171326; background:var(--accent); font-weight:800; font-size:1rem; cursor:pointer; }
+    button:hover { filter:brightness(1.1); transform:translateY(-1px); }
+    footer { margin-top:28px; color:#788198; font-size:.78rem; }
+    @media (max-width:420px) { body { padding:14px; } main { padding:28px 18px; } .timer { gap:6px; } .unit { padding:13px 4px; } .unit-label { font-size:.65rem; } }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Comunidade Pagodera · contador oficial da zoeira</div>
+    <h1>Cadê a atualização?</h1>
+    <p class="subtitle">A espera continua… e o contador também.</p>
+    <div class="number" id="days" aria-live="polite">0</div>
+    <p class="message">Estamos aguardando a atualização anunciada para o Pagodera há:</p>
+    <div class="timer" role="timer" aria-live="off" aria-label="Tempo de espera">
+      <div class="unit"><span class="unit-value" id="timerDays">0</span><span class="unit-label">Dias</span></div>
+      <div class="unit"><span class="unit-value" id="timerHours">00</span><span class="unit-label">Horas</span></div>
+      <div class="unit"><span class="unit-value" id="timerMinutes">00</span><span class="unit-label">Minutos</span></div>
+      <div class="unit"><span class="unit-value" id="timerSeconds">00</span><span class="unit-label">Segundos</span></div>
+    </div>
+    <p class="message"><strong>Estamos há <span id="daysText">0</span> dias</strong> aguardando a atualização que foi anunciada para o Pagodera.</p>
+    <div class="since">Contagem iniciada em 25/12/2026 às 10h00 (horário de Brasília)</div>
+    <button id="share" type="button">Compartilhar contador</button>
+    <footer>Atualizado automaticamente todos os dias.</footer>
+  </main>
+  <script>
+    // Início exato: 25 de dezembro de 2026, às 10h no horário de Brasília (UTC−3).
+    // O instante é fixo para todos os visitantes, independentemente do fuso horário.
+    const start = new Date('2026-12-25T10:00:00-03:00');
+    function updateCounter() {
+      const now = new Date();
+      const elapsed = Math.max(0, now.getTime() - start.getTime());
+      const totalSeconds = Math.floor(elapsed / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      document.getElementById('days').textContent = days.toLocaleString('pt-BR');
+      document.getElementById('daysText').textContent = days.toLocaleString('pt-BR');
+      document.getElementById('timerDays').textContent = days.toLocaleString('pt-BR');
+      document.getElementById('timerHours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('timerMinutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('timerSeconds').textContent = String(seconds).padStart(2, '0');
+    }
+    updateCounter();
+    setInterval(updateCounter, 1000);
+    document.getElementById('share').addEventListener('click', async () => {
+      const text = `Estamos há ${document.getElementById('timerDays').textContent} dias, ${document.getElementById('timerHours').textContent} horas, ${document.getElementById('timerMinutes').textContent} minutos e ${document.getElementById('timerSeconds').textContent} segundos aguardando a atualização anunciada para o Pagodera!`;
+      if (navigator.share) {
+        try { await navigator.share({ title: 'Cadê a atualização do Pagodera?', text, url: location.href }); } catch (e) {}
+      } else if (navigator.clipboard) {
+        await navigator.clipboard.writeText(`${text} ${location.href}`);
+        document.getElementById('share').textContent = 'Texto e link copiados!';
+      } else {
+        document.getElementById('share').textContent = 'Copie o endereço do site para compartilhar';
+      }
+    });
+  </script>
+</body>
+</html>
